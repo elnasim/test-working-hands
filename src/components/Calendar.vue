@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, ref, toRaw } from 'vue';
+import { computed, onMounted, ref, toRaw, provide } from 'vue';
+import { months } from '@/lib/translate.js';
 import VContainer from '@/components/ui/VContainer.vue';
 import CalendarHead from '@/components/CalendarHead.vue';
 import CalendarMonth from '@/components/CalendarMonth.vue';
@@ -12,6 +13,7 @@ const props = defineProps({
   initDate: String,
 });
 
+const lang = ref('ru');
 const currYear = ref(date.getFullYear());
 const currMonth = ref(date.getMonth());
 const selectedDate = ref({
@@ -19,6 +21,8 @@ const selectedDate = ref({
   month: 0,
   year: 0,
 });
+
+provide('lang', { lang });
 
 onMounted(() => {
   initDate();
@@ -29,22 +33,21 @@ const daysCount = computed(() => {
 });
 
 const monthText = computed(() => {
-  const months = [
-    'Январь',
-    'Февраль',
-    'Март',
-    'Апрель',
-    'Май',
-    'Июнь',
-    'Июль',
-    'Август',
-    'Сентябрь',
-    'Октябрь',
-    'Ноябрь',
-    'Декабрь',
+  const monthsList = [
+    months.january[lang.value],
+    months.february[lang.value],
+    months.march[lang.value],
+    months.april[lang.value],
+    months.may[lang.value],
+    months.june[lang.value],
+    months.july[lang.value],
+    months.august[lang.value],
+    months.september[lang.value],
+    months.november[lang.value],
+    months.december[lang.value],
   ];
 
-  return months[currMonth.value];
+  return monthsList[currMonth.value];
 });
 
 const onClickCell = (e) => {
@@ -98,11 +101,20 @@ const initDate = () => {
     };
   }
 };
+
+const handleClickLang = (payload) => {
+  lang.value = payload;
+};
 </script>
 
 <template>
   <VContainer>
     <div class="calendar">
+      <div class="calendar__lang">
+        <button @click="handleClickLang('ru')">ru</button>
+        <button @click="handleClickLang('en')">en</button>
+      </div>
+
       <CalendarMonth
         :month="monthText"
         :year="currYear"
@@ -131,5 +143,10 @@ const initDate = () => {
   gap: 20px;
   min-height: 100vh;
   padding: 20px;
+
+  &__lang {
+    display: flex;
+    gap: 10px;
+  }
 }
 </style>
